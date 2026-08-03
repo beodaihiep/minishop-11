@@ -27,3 +27,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->with('success', 'Layout OK — san sang Migration');
     })->name('flash-demo');
 });
+Route::prefix('lab')->group(function () {
+    // Categories
+    Route::get('/categories', [CategoryLabController::class, 'index']);
+    Route::post('/categories', [CategoryLabController::class, 'store']);
+    Route::get('/categories/{id}', [CategoryLabController::class, 'show']);
+    Route::put('/categories/{id}', [CategoryLabController::class, 'update']);
+    Route::delete('/categories/{id}', [CategoryLabController::class, 'destroy']);
+
+    // Products
+    Route::get('/products', [ProductLabController::class, 'index']);
+    Route::post('/products', [ProductLabController::class, 'store']);
+    Route::get('/products/{id}', [ProductLabController::class, 'show']);
+    Route::put('/products/{id}', [ProductLabController::class, 'update']);
+    Route::delete('/products/{id}', [ProductLabController::class, 'destroy']);
+});
