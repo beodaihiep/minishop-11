@@ -1,9 +1,15 @@
 <?php
 use Illuminate\Support\Facades\Route;
-
+use App\Models\Product;
+use App\Models\Category;
+// Import Controllers của Admin
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
+
+// BỔ SUNG: Import Controllers của Lab (Phiếu 09)
+use App\Http\Controllers\Lab\CategoryLabController;
+use App\Http\Controllers\Lab\ProductLabController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -27,6 +33,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->with('success', 'Layout OK — san sang Migration');
     })->name('flash-demo');
 });
+
 Route::prefix('lab')->group(function () {
     // Categories
     Route::get('/categories', [CategoryLabController::class, 'index']);
@@ -41,4 +48,13 @@ Route::prefix('lab')->group(function () {
     Route::get('/products/{id}', [ProductLabController::class, 'show']);
     Route::put('/products/{id}', [ProductLabController::class, 'update']);
     Route::delete('/products/{id}', [ProductLabController::class, 'destroy']);
+    // Route này bắt buộc phải có with('category') để load gộp
+Route::get('/products-with-category', function () {
+    return response()->json(Product::with('category')->get());
+});
+
+// Route này đếm số lượng sản phẩm của từng danh mục
+Route::get('/categories-with-count', function () {
+    return response()->json(Category::withCount('products')->get());
+});
 });

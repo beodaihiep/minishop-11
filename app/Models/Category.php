@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+// Bắt buộc phải có dòng này:
+use Illuminate\Database\Eloquent\Relations\HasMany; 
 
 class Category extends Model
 {
-    use HasFactory;
+    protected $fillable = ['name', 'description'];
 
-    // Cho phép lưu hàng loạt 2 cột này
-    protected $fillable = ['name', 'description']; 
+    // Tên hàm phải là products (có chữ s)
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
 }
