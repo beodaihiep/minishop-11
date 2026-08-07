@@ -16,16 +16,18 @@ Route::get('/', function () {
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    // 4 route cũ từ P06
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/about', function () { return view('admin.about'); })->name('about');
+    Route::get('/about', [DashboardController::class, 'about'])->name('about');
     
+    // Categories
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
+    Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
 
-    // Route Thêm mới cho Phiếu 07 (Placeholder)
-    Route::get('/categories/create', function () { return view('admin.categories.create'); })->name('categories.create');
-    Route::get('/products/create', function () { return view('admin.products.create'); })->name('products.create');
+    // Products
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
 
     // Route Flash Demo
     Route::get('/flash-demo', function () {
@@ -48,13 +50,14 @@ Route::prefix('lab')->group(function () {
     Route::get('/products/{id}', [ProductLabController::class, 'show']);
     Route::put('/products/{id}', [ProductLabController::class, 'update']);
     Route::delete('/products/{id}', [ProductLabController::class, 'destroy']);
+    
     // Route này bắt buộc phải có with('category') để load gộp
-Route::get('/products-with-category', function () {
-    return response()->json(Product::with('category')->get());
-});
+    Route::get('/products-with-category', function () {
+        return response()->json(Product::with('category')->get());
+    });
 
-// Route này đếm số lượng sản phẩm của từng danh mục
-Route::get('/categories-with-count', function () {
-    return response()->json(Category::withCount('products')->get());
-});
+    // Route này đếm số lượng sản phẩm của từng danh mục
+    Route::get('/categories-with-count', function () {
+        return response()->json(Category::withCount('products')->get());
+    });
 });

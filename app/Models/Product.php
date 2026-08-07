@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
-    protected $fillable = ['category_id', 'sku', 'name', 'price', 'qty'];
+    protected $fillable = ['category_id', 'sku', 'name', 'price', 'qty', 'description'];
 
     // Tên hàm phải là category (KHÔNG có chữ s)
     public function category(): BelongsTo

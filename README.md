@@ -1,59 +1,53 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MiniShop Laravel — Phiếu 11: Admin Dashboard (Read + Create)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Dự án MiniShop Laravel thực hiện theo chuẩn bài tập môn Phát triển ứng dụng Web (CSE485).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📌 Tiến độ bài tập
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- [x] Read + Create Categories (Danh mục)
+- [x] Read + Create Products (Sản phẩm với quan hệ belongsTo Category)
+- [ ] Update + Delete 2 bảng (Chuẩn bị cho Phiếu 12)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 🚀 Các tính năng đã hoàn thiện trong Phiếu 11
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 1. Luồng dữ liệu hoàn chỉnh (DB &rarr; Eloquent &rarr; Controller &rarr; Blade &rarr; Browser)
+- **Database**: 2 bảng `categories` và `products` có khóa ngoại `category_id` liên kết chặt chẽ.
+- **Eloquent Models**:
+  - `Category` quan hệ `hasMany(Product::class)`
+  - `Product` quan hệ `belongsTo(Category::class)`
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Thống kê Dashboard thời gian thực (`/admin`)
+- Tổng số danh mục: `Category::count()`
+- Tổng số sản phẩm: `Product::count()`
+- Tổng giá trị tồn kho: `Product::query()->selectRaw('COALESCE(SUM(price * qty),0) as v')->value('v')`
+- Hiển thị trực quan qua các thẻ thống kê (Stats Cards).
 
-## Laravel Sponsors
+### 3. Quản lý Danh mục (Categories)
+- **Danh sách (`GET /admin/categories`)**: Hiển thị bảng danh mục kèm số lượng sản phẩm (`withCount('products')`), sắp xếp theo tên.
+- **Tạo mới (`GET /admin/categories/create`)**: Form nhập Tên danh mục và Mô tả.
+- **Lưu (`POST /admin/categories`)**:
+  - Validate dữ liệu: `name` bắt buộc, duy nhất (`unique:categories,name`), tối đa 255 ký tự.
+  - Flash message: `session('success')` khi tạo thành công.
+  - Xử lý lỗi validation kèm `old()` để giữ lại dữ liệu khi người dùng nhập sai.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 4. Quản lý Sản phẩm (Products)
+- **Danh sách (`GET /admin/products`)**: Hiển thị bảng sản phẩm với `with('category')` để load gộp danh mục, phân trang 10 sản phẩm/trang (`paginate(10)`).
+- **Tạo mới (`GET /admin/products/create`)**: Form có thẻ `<select>` chọn `category_id` lấy từ cơ sở dữ liệu (`Category::orderBy('name')->get()`).
+- **Lưu (`POST /admin/products`)**:
+  - Validate dữ liệu: `category_id` (bắt buộc, tồn tại trong bảng categories), `sku` (bắt buộc, duy nhất), `name` (bắt buộc), `price` (số &ge; 0), `qty` (số nguyên &ge; 0).
+  - Flash message: `session('success')` khi thêm sản phẩm thành công.
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 🎬 Kịch bản kiểm thử (Video Scenario)
 
-## Contributing
+1. **Dashboard Stats**: Mở `/admin` &rarr; số lượng Category, Product và Giá trị tồn kho khớp với dữ liệu thực trong DB.
+2. **Create Category**: Vào `/admin/categories/create` &rarr; Nhập danh mục mới (ví dụ `Tai nghe`) &rarr; Submit &rarr; Chuyển về index và hiển thị flash message thông báo thành công.
+3. **Create Product (belongsTo)**: Vào `/admin/products/create` &rarr; Dropdown hiển thị danh mục `Tai nghe` vừa tạo &rarr; Điền SKU, Tên SP, Giá, Số lượng &rarr; Submit &rarr; Hiển thị trong bảng sản phẩm.
+4. **Validation Test**: Thử tạo sản phẩm để trống các trường hoặc nhập sai định dạng &rarr; Bắt lỗi 422, hiển thị thông báo lỗi dưới từng input và giữ lại dữ liệu qua `old()`.
+5. **Eager Loading**: Danh sách `/admin/products` hiển thị đúng tên danh mục qua quan hệ `belongsTo` (`$product->category->name`).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
